@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ユーザー編集</title>
+    <link rel="stylesheet" href="https://jsdelivr.net">
+</head>
+<body class="container mt-5">
+<h2>ユーザー情報を編集</h2>
+<form th:action="@{/update}" method="post" th:object="${user}" class="row g-3">
+    <!-- IDを隠し項目として保持（更新に必要） -->
+    <input type="hidden" th:field="*{id}">
+
+    <div class="mb-3">
+        <label class="form-label">名前</label>
+        <input type="text" th:field="*{name}" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">年齢</label>
+        <input type="number" th:field="*{age}" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">職業</label>
+        <input type="text" th:field="*{job}" class="form-control" required>
+    </div>
+
+    <button type="submit" class="btn btn-success">更新する</button>
+    <a href="/" class="btn btn-secondary">キャンセル</a> <!-- 成功メッセージ：クリックで消える -->
+    <!--
+    <div th:if="${message}"
+         onclick="this.style.display='none'"
+         style="color: green; border: 1px solid green; padding: 10px; margin-bottom: 10px; cursor: pointer;">
+        <p th:text="${message}"></p>
+    </div>
+    -->
+
+    <!-- エラーメッセージ：クリックで消える -->
+    <div th:if="${errorMessage}"
+         onclick="this.style.display='none'"
+         style="color: red; border: 1px solid red; padding: 10px; margin-bottom: 10px; cursor: pointer;">
+        <p th:text="${errorMessage}"></p>
+    </div>
+</form>
+</body>
+</html>
