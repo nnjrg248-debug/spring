@@ -1,5 +1,6 @@
 package com.example.demo;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -11,7 +12,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class UserController {
-
+    private static final Logger log = LoggerFactory.getLogger(UserController.class);
     private final UserService userService;
 
     public UserController(UserService userService) {
@@ -34,8 +35,11 @@ public class UserController {
         user.setAge(age);
         user.setJob(job);
 
-        boolean isSaved = userService.saveUser(user); // 戻り値を受け取るようにUserServiceも修正
-        if (!isSaved) {
+        Integer isSaved = userService.saveUser(user); // 戻り値を受け取るようにUserServiceも修正
+
+        log.info("UserController：isSaved={}",isSaved);
+
+        if (isSaved==1) {
             //redirectAttributes.addFlashAttribute("errorMessage", "エラー：その名前は既に登録されています");
             // エラー時：リダイレクトせず、今のデータをModelに入れてindexを表示
             model.addAttribute("errorMessage", "エラー：その名前は既に登録されています");
@@ -51,10 +55,25 @@ public class UserController {
 
             return "index"; // リダイレクトではなくテンプレート名を指定
 
+        }else if(isSaved==2) {
+            //redirectAttributes.addFlashAttribute("errorMessage", "エラー：その名前は既に登録されています");
+            // エラー時：リダイレクトせず、今のデータをModelに入れてindexを表示
+            model.addAttribute("errorMessage", "エラー：同一人物が既に登録されています");
 
+            // 入力中のデータを保持するために、再度リストを取得してindexを表示
+            List<User> users = userService.findAllUsers();
+            model.addAttribute("users", users);
 
-        }// else {
+            // ★ここが重要！入力値を再セット（index.htmlの各inputにth:value="${name}"などが必要）
+            model.addAttribute("prevName", name);
+            model.addAttribute("prevAge", age);
+            model.addAttribute("prevJob", job);
 
+            return "index"; // リダイレクトではなくテンプレート名を指定
+
+        }
+        // else {
+        log.info("UserController：isSaved=2");
 
         //    redirectAttributes.addFlashAttribute("message", "保存に成功しました！");
      //   }
@@ -71,6 +90,9 @@ public class UserController {
             // 直接 "edit" を返す場合は、Modelにメッセージを入れる
             model.addAttribute("errorMessage", "エラー：その名前は既に登録されています");
             // userオブジェクトはすでに入力値が入っているので、そのままeditに渡される
+
+
+
             return "edit";
         } else {
             // 成功時は一覧に飛ばすので RedirectAttributes を使う

@@ -1,5 +1,6 @@
 package com.example.demo;
-
+import java.util.List;
+import java.util.logging.Logger;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
@@ -8,10 +9,12 @@ import org.springframework.transaction.annotation.Transactional; // インポー
 public class UserRepositoryImpl implements UserRepositoryCustom {
     @PersistenceContext
     private EntityManager entityManager;
+    private static final Logger log = Logger.getLogger(UserService.class.getName());
 
     @Override
     @Transactional // ★これを追加
-    public boolean saveIfUnique(User user) {
+    public Integer saveIfUnique(User user) {
+
         long count = (long) entityManager.createQuery("SELECT count(u) FROM User u WHERE u.name = :name")
                 .setParameter("name", user.getName())
                 .getSingleResult();
@@ -23,14 +26,37 @@ public class UserRepositoryImpl implements UserRepositoryCustom {
 
         if (count == 0) {
             entityManager.persist(user);
-            return true;
+            return 0;
         }
-        return false;
+
+        // "SELECT count(u) FROM User u WHERE u.name = :name AND u.age = :age AND u.job = :job ")
+        //   "SELECT count(u) FROM User u WHERE u.name = :name AND u.age = :age AND u.job = :job AND u.id <> :id")
+        long count0 = (long) entityManager.createQuery(
+                        "SELECT count(u) FROM User u WHERE u.name = :name AND u.age = :age AND u.job = :job ")
+
+                .setParameter("name", user.getName())
+                .setParameter("age", user.getAge())
+                .setParameter("job", user.getJob())
+                //  .setParameter("id", user.getId())   条件に「AND u.id <> :id　」を入れなる必要がない理由は
+                //新規登録時のIDはNULLとなり、条件式にNULL比較が入ると「不明（Unknown）」 となり、結果が true にも false にもならず不成立となる
+                .getSingleResult();
+        if (count0 ==1) {
+
+
+            log.info("UserRepositoryImpl：return 2; ");
+            return 2;
+        }
+
+        log.info("UserRepositoryImpl：return 1 ");
+        return 1;
     }
 
     @Transactional // ★これを追加
     public boolean updateIfUnique(User user) {
     // 自分（ID）以外の誰かが、この名前（name）をすでに使っていないか？
+
+
+
         long count = (long) entityManager.createQuery(
                         "SELECT count(u) FROM User u WHERE u.name = :name AND u.id <> :id")
                 .setParameter("name", user.getName())

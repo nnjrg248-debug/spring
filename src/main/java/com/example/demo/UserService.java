@@ -16,14 +16,15 @@ public class UserService {
     }
 
 
-    public boolean saveUser(User user) { // void から boolean に変更
-        boolean isSaved = repository.saveIfUnique(user);
+    public Integer saveUser(User user) { // void から boolean に変更
+        Integer isSaved = repository.saveIfUnique(user);
 
-        if (isSaved) {
+        if (isSaved==0) {
             log.info("新規登録成功: " + user.getName());
         } else {
             log.warning("重複エラー: " + user.getName() + " は既に存在します");
         }
+        log.info("UserService：isSaved= " + isSaved);
 
         return isSaved; // ★ 結果（成功したか失敗したか）を呼び出し元に返す
     }
