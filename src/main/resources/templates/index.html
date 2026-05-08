@@ -14,13 +14,13 @@
 <!-- 入力フォーム：年齢と職業を追加 -->
 <form th:action="@{/add}" method="post" class="row g-3 mb-4">
     <div class="col-auto">
-        <input type="text" name="name" class="form-control" placeholder="名前" required>
+        <input type="text" name="name" class="form-control" placeholder="名前" th:value="${prevName}" required>
     </div>
     <div class="col-auto">
-        <input type="number" name="age" class="form-control" placeholder="年齢" required>
+        <input type="number" name="age" class="form-control" placeholder="年齢" th:value="${prevAge}"  required>
     </div>
     <div class="col-auto">
-        <input type="text" name="job" class="form-control" placeholder="職業" required>
+        <input type="text" name="job" class="form-control" placeholder="職業"  th:value="${prevJob}" required>
     </div>
     <div class="col-auto">
         <button type="submit" class="btn btn-primary">新規登録</button>

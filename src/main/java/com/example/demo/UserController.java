@@ -28,7 +28,7 @@ public class UserController {
 
     // 保存処理
     @PostMapping("/add")
-    public String addUser1(@RequestParam String name, @RequestParam Integer age, @RequestParam String job, RedirectAttributes redirectAttributes) {
+    public String addUser(@RequestParam String name, @RequestParam Integer age, @RequestParam String job, RedirectAttributes redirectAttributes, Model model) {
         User user = new User();
         user.setName(name);
         user.setAge(age);
@@ -36,21 +36,35 @@ public class UserController {
 
         boolean isSaved = userService.saveUser(user); // 戻り値を受け取るようにUserServiceも修正
         if (!isSaved) {
-            // 画面に渡すエラーメッセージをセット
-            //redirectAttributes.addFlashAttribute("errorMessage", "その名前は既に登録されています");
-            redirectAttributes.addFlashAttribute("errorMessage", "エラー：その名前は既に登録されています");
-        } else {
+            //redirectAttributes.addFlashAttribute("errorMessage", "エラー：その名前は既に登録されています");
+            // エラー時：リダイレクトせず、今のデータをModelに入れてindexを表示
+            model.addAttribute("errorMessage", "エラー：その名前は既に登録されています");
+
+            // 入力中のデータを保持するために、再度リストを取得してindexを表示
+            List<User> users = userService.findAllUsers();
+            model.addAttribute("users", users);
+
+            // ★ここが重要！入力値を再セット（index.htmlの各inputにth:value="${name}"などが必要）
+            model.addAttribute("prevName", name);
+            model.addAttribute("prevAge", age);
+            model.addAttribute("prevJob", job);
+
+            return "index"; // リダイレクトではなくテンプレート名を指定
 
 
-            redirectAttributes.addFlashAttribute("message", "保存に成功しました！");
-        }
+
+        }// else {
+
+
+        //    redirectAttributes.addFlashAttribute("message", "保存に成功しました！");
+     //   }
 
         return "redirect:/";
     }
 
     // データを更新する
     @PostMapping("/update")
-    public String updateUser2(@ModelAttribute User user, RedirectAttributes redirectAttributes, Model model) { // Modelに変更
+    public String updateUser(@ModelAttribute User user, RedirectAttributes redirectAttributes, Model model) { // Modelに変更
         //boolean isSaved = userService.saveUser(user);
         boolean isSaved = userService.updateUser(user);
         if (!isSaved) {
@@ -61,7 +75,7 @@ public class UserController {
         } else {
             // 成功時は一覧に飛ばすので RedirectAttributes を使う
             // (引数に RedirectAttributes redirectAttributes を残しておいてOKです)
-            redirectAttributes.addFlashAttribute("message", "更新に成功しました！");
+         //   redirectAttributes.addFlashAttribute("message", "更新に成功しました！");
             return "redirect:/";
         }
     }
