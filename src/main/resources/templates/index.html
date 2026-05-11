@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Spring Boot CRUD</title>
+    <!--<link rel="stylesheet" href="https://jsdelivr.net">-->
+</head>
+<body class="container mt-5">
+<!--<h2 class="mb-4">ユーザー管理システム</h2>-->
+
+<!-- 入力フォーム -->
+<h2 class="mb-4">ユーザー管理システム</h2>
+
+<!-- 入力フォーム：年齢と職業を追加 -->
+<form th:action="@{/add}" method="post" class="row g-3 mb-4">
+    <div class="col-auto">
+        <input type="text" name="name" class="form-control" placeholder="名前" th:value="${prevName}" required>
+    </div>
+    <div class="col-auto">
+        <input type="number"  max="101" min="0"  name="age" class="form-control" placeholder="年齢" th:value="${prevAge}"  required>
+    </div>
+    <div class="col-auto">
+        <input type="text" name="job" class="form-control" placeholder="職業"  th:value="${prevJob}" required>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">新規登録</button>
+        <!-- 成功メッセージ：クリックで消える -->
+        <div th:if="${message}"
+             onclick="this.style.display='none'"
+             style="color: green; border: 1px solid green; padding: 10px; margin-bottom: 10px; cursor: pointer;">
+            <p th:text="${message}"></p>
+        </div>
+
+        <!-- エラーメッセージ：クリックで消える -->
+        <div th:if="${errorMessage}"
+             onclick="this.style.display='none'"
+             style="color: red; border: 1px solid red; padding: 10px; margin-bottom: 10px; cursor: pointer;">
+            <p th:text="${errorMessage}"></p>
+        </div>
+    </div>
+
+</form>
+
+<!-- 一覧テーブル：列を2つ追加 -->
+<table class="table table-bordered shadow-sm">
+    <thead class="table-dark">
+    <tr>
+        <th>ID</th>
+        <th>名前</th>
+        <th>年齢</th>
+        <th>職業</th>
+        <th>操作</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="user : ${users}">
+        <td th:text="${user.id}"></td>
+        <td th:text="${user.name}"></td>
+        <td th:text="${user.age}"></td>
+        <td th:text="${user.job}"></td>
+        <!--
+        <td>
+            <a th:href="@{/delete/{id}(id=${user.id})}" class="btn btn-danger btn-sm">削除</a>
+        </td>
+        -->
+        <!-- index.html の操作列を修正 -->
+        <td>
+            <a th:href="@{/edit/{id}(id=${user.id})}" class="btn btn-warning btn-sm text-white">編集</a>
+            <a th:href="@{/delete/{id}(id=${user.id})}" class="btn btn-danger btn-sm">削除</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
